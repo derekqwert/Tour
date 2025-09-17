@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Andaman 8-Day Itinerary Map</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css"/>
+    <style>
+        html, body {width: 100%;height: 100%;margin: 0;padding: 0;}
+        #map {position:absolute;top:0;bottom:0;right:0;left:0;}
+        .legend {
+            background: white;
+            padding: 10px;
+            line-height: 1.4;
+            max-height: 50vh;
+            overflow-y: auto;
+            box-shadow: 0 0 12px rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+        .legend h4 {margin:0 0 8px 0;font-size:16px;}
+        .day-bullet {display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;}
+        @media (max-width: 768px){
+            .legend {font-size: 14px;max-width: 90vw;}
+            .legend h4 {font-size: 15px;}
+            .legend div {margin-bottom:4px;}
+        }
+        /* Style for selectAll container */
+        .select-all-container {
+            padding: 6px 8px;
+            border-bottom: 1px solid #ddd;
+            background: #f7f7f7;
+        }
+        .select-all-container label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <!-- Itinerary text panel (left side) -->
+    <div style="position: absolute; top: 10px; left: 10px; z-index: 1000; max-width: 300px;">
+        <div class="legend">
+            <h4>8-Day Andaman Itinerary</h4>
+            <div><strong>Day 1:</strong> Arrival Port Blair → Hotel → Cellular Jail, Carbyn's Cove Beach, Light & Sound. Stay: Palm Grove Eco Resort</div><hr/>
+            <div><strong>Day 2:</strong> Ross Island & North Bay Island → Back to Port Blair</div><hr/>
+            <div><strong>Day 3:</strong> Port Blair → Havelock (private cruise) → Radhanagar Beach. Stay: Eldorado Beach Resort</div><hr/>
+            <div><strong>Day 4:</strong> Havelock → Neil Island (cruise) → Sunset Point & Natural Bridge. Stay: Amully Residency</div><hr/>
+            <div><strong>Day 5:</strong> Bharatpur Beach → Port Blair (private cruise). Stay: Palm Grove Eco Resort</div><hr/>
+            <div><strong>Day 6:</strong> Port Blair → Baratang (Jarawa en route & Limestone Caves) → Back to Port Blair</div><hr/>
+            <div><strong>Day 7:</strong> Anthropological Museum, Samudrika, Fisheries Museum, Chatham Saw Mill → Back to Port Blair</div><hr/>
+            <div><strong>Day 8:</strong> Port Blair → Airport drop</div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.6.0/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+    <script>
+        var map = L.map('map', {center: [11.6234, 92.7265], zoom: 8});
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        var coords = {
+            portBlair: [11.6662, 92.7480], carbyns: [11.6416, 92.7380], cellularJail: [11.6662, 92.7480],
+            rossIsland: [11.6736, 92.7480], northBay: [11.6886, 92.7712], anthropologicalMuseum: [11.6660, 92.7266],
+            samudrika: [11.6729, 92.7364], fisheriesMuseum: [11.6695, 92.7383], chatham: [11.6804, 92.7191],
+            havelockRadhanagar: [11.9830, 92.9344], neilNaturalBridge: [11.8301, 93.0570], neilSunset: [11.8196, 93.0569],
+            bharatpur: [11.8306, 93.0560], baratang: [12.1406, 92.7779], jarawa: [12.1000, 92.7333]
+        };
+        // Hotels
+        var hotelPalm = L.marker([11.6700,92.7470]).bindPopup('Palm Grove Eco Resort (Port Blair)<br/>Room: AC');
+        var hotelEldo = L.marker([11.9800,92.9350]).bindPopup('Eldorado Beach Resort (Havelock)<br/>Room: AC');
+        var hotelAmully = L.marker([11.8200,93.0560]).bindPopup('Amully Residency (Neil Island)<br/>Room: AC');
+        hotelPalm.addTo(map); hotelEldo.addTo(map); hotelAmully.addTo(map);
+        // Attractions
+        var mCellular = L.marker(coords.cellularJail).bindPopup('Cellular Jail');
+        var mCarbyns = L.marker(coords.carbyns).bindPopup("Carbyn's Cove Beach");
+        var mRoss = L.marker(coords.rossIsland).bindPopup('Ross Island');
+        var mNorth = L.marker(coords.northBay).bindPopup('North Bay Island');
+        var mAnth = L.marker(coords.anthropologicalMuseum).bindPopup('Anthropological Museum');
+        var mSamud = L.marker(coords.samudrika).bindPopup('Samudrika Marine Museum');
+        var mFish = L.marker(coords.fisheriesMuseum).bindPopup('Fisheries Museum');
+        var mChatham = L.marker(coords.chatham).bindPopup('Chatham Saw Mill');
+        var mRadh = L.marker(coords.havelockRadhanagar).bindPopup('Radhanagar Beach');
+        var mNeilNB = L.marker(coords.neilNaturalBridge).bindPopup('Natural Bridge, Neil');
+        var mNeilSun = L.marker(coords.neilSunset).bindPopup('Sunset Point, Neil');
+        var mBharatpur = L.marker(coords.bharatpur).bindPopup('Bharatpur Beach');
+        var mBaratang = L.marker(coords.baratang).bindPopup('Baratang (Limestone Caves)');
+        var mJarawa = L.marker(coords.jarawa).bindPopup('Jarawa Forest');
+        [mCellular,mCarbyns,mRoss,mNorth,mAnth,mSamud,mFish,mChatham,mRadh,mNeilNB,mNeilSun,mBharatpur,mBaratang,mJarawa].forEach(m=>m.addTo(map));
+        var dayColors = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f'];
+        var dayLayers = [];
+        for(var i=0;i<8;i++){ dayLayers[i]=L.layerGroup(); }
+        // --- Day 1 route (roads) ---
+        dayLayers[0].addLayer(L.polyline([
+            coords.portBlair, [11.6700,92.7470], coords.cellularJail, coords.carbyns, [11.6700,92.7470]
+        ], {color:dayColors[0]}));
+        dayLayers[0].addLayer(mCellular); dayLayers[0].addLayer(mCarbyns);
+        dayLayers[1].addLayer(L.polyline([coords.portBlair, coords.rossIsland, coords.northBay, coords.portBlair],{color:dayColors[1]}));
+        dayLayers[1].addLayer(mRoss); dayLayers[1].addLayer(mNorth);
+        dayLayers[2].addLayer(L.polyline([coords.portBlair, coords.havelockRadhanagar],{color:dayColors[2], dashArray:'6 6'}));
+        dayLayers[2].addLayer(mRadh); dayLayers[2].addLayer(hotelEldo);
+        dayLayers[3].addLayer(L.polyline([coords.havelockRadhanagar, coords.neilNaturalBridge],{color:dayColors[3], dashArray:'4 8'}));
+        dayLayers[3].addLayer(mNeilSun); dayLayers[3].addLayer(mNeilNB); dayLayers[3].addLayer(hotelAmully);
+        dayLayers[4].addLayer(L.polyline([coords.neilNaturalBridge, coords.bharatpur, coords.portBlair],{color:dayColors[4]}));
+        dayLayers[4].addLayer(mBharatpur); dayLayers[4].addLayer(hotelPalm);
+        dayLayers[5].addLayer(L.polyline([coords.portBlair, coords.jarawa, coords.baratang, coords.portBlair],{color:dayColors[5]}));
+        dayLayers[5].addLayer(mJarawa); dayLayers[5].addLayer(mBaratang);
+        dayLayers[6].addLayer(L.polyline([coords.portBlair, coords.anthropologicalMuseum, coords.samudrika, coords.fisheriesMuseum, coords.chatham, coords.portBlair],{color:dayColors[6]}));
+        dayLayers[6].addLayer(mAnth); dayLayers[6].addLayer(mSamud); dayLayers[6].addLayer(mFish); dayLayers[6].addLayer(mChatham);
+        // Fixed Day 8 route to Airport coordinates
+        dayLayers[7].addLayer(L.polyline([coords.portBlair, [11.6703, 92.7295]], {color: dayColors[7], dashArray: '2 6'}));
+        var overlayMaps = {};
+        for(var d=0; d<dayLayers.length; d++){
+            var name = 'Day ' + (d+1);
+            overlayMaps[name] = dayLayers[d];
+            dayLayers[d].addTo(map);
+        }
+        var layerControl = L.control.layers(null, overlayMaps, {collapsed:false}).addTo(map);
+
+        // Insert "Select All" checkbox inside layers control panel once ready
+        function insertSelectAllCheckbox() {
+            var controlContainer = document.querySelector('.leaflet-control-layers-overlays');
+            if (!controlContainer) return;
+
+            var alreadyExists = document.getElementById('selectAllDaysContainer');
+            if (alreadyExists) return;
+
+            var container = document.createElement('div');
+            container.id = 'selectAllDaysContainer';
+            container.className = 'select-all-container';
+            container.innerHTML = '<label><input type="checkbox" id="selectAllDays" checked> Select All</label>';
+
+            // Insert at the top of the overlays list
+            controlContainer.insertBefore(container, controlContainer.firstChild);
+
+            var checkbox = document.getElementById('selectAllDays');
+            checkbox.addEventListener('change', function(e){
+                if(e.target.checked){
+                    dayLayers.forEach(l => { if(!map.hasLayer(l)) map.addLayer(l); });
+                } else {
+                    dayLayers.forEach(l => { if(map.hasLayer(l)) map.removeLayer(l); });
+                }
+            });
+        }
+
+        // Call insert function on map ready and periodically to maintain checkbox inside control if Leaflet redraws it
+        map.whenReady(function() {
+            insertSelectAllCheckbox();
+        });
+
+        // Observe mutations in the layers control to reinsert checkbox if needed (Leaflet may redraw)
+        var layersControlContainer = document.querySelector('.leaflet-control-layers-overlays');
+        if (layersControlContainer) {
+            var observer = new MutationObserver(function(mutations) {
+                insertSelectAllCheckbox();
+                syncCheckbox();
+            });
+            observer.observe(layersControlContainer, { childList: true, subtree: true });
+        }
+
+        // Keep checkbox synced with visible layers
+        function syncCheckbox() {
+            var allChecked = dayLayers.every(l => map.hasLayer(l));
+            var selectAll = document.getElementById('selectAllDays');
+            if (selectAll) selectAll.checked = allChecked;
+        }
+
+        // Sync checkbox state on layer add/remove
+        map.on('layeradd layerremove', function() {
+            syncCheckbox();
+        });
+
+        // Initial sync once
+        syncCheckbox();
+
+        // Legend with colours
+        var legend = L.control({position: 'bottomright'});
+        legend.onAdd = function(map){
+            var div = L.DomUtil.create('div','legend');
+            div.innerHTML = '<h4>Day routes</h4>';
+            for(var i=0;i<8;i++){
+                div.innerHTML += '<div><span class="day-bullet" style="background:'+dayColors[i]+'"></span> Day ' + (i+1) + '</div>';
+            }
+            return div;
+        };
+        legend.addTo(map);
+
+        var bounds = L.latLngBounds([coords.baratang, coords.havelockRadhanagar, coords.neilNaturalBridge, coords.portBlair]);
+        map.fitBounds(bounds.pad(0.5));
+    </script>
+</body>
+</html>
